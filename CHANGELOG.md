@@ -1,6 +1,14 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+[1.0.2] - 8 Dec, 2026
+
+- Changed: Install the Hub downloads the current package from the PublishPress package server. The URL is the staging host.
+- Changed: The install runs on the same page and shows progress.
+- Changed: An installed, inactive Hub shows Activate instead of Install.
+- Added: An active Hub shows a link to manage licenses in the Hub. A deactivated Hub does not show that link.
+- Changed: The Hub description is above the install button.
+
 [1.0.1] - 8 Dec, 2026
 
 - Changed: Install the Hub is a button. It installs the newest Hub release through the WordPress plugin installer.
