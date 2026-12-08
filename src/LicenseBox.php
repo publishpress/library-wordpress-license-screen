@@ -92,7 +92,12 @@ class LicenseBox
             ) . '</p>';
         }
 
-        $html .= HubInstaller::licensePageLink($textDomain);
+        if ($hubActive) {
+            $url = function_exists('admin_url')
+                ? admin_url('admin.php?page=' . HubInstaller::LICENSE_PAGE)
+                : '';
+            $html .= HubInstaller::licensePageLinkHtml($textDomain, $url);
+        }
 
         $html .= '</div>';
 

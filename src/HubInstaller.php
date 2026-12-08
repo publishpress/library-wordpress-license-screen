@@ -94,9 +94,14 @@ class HubInstaller
             . '</a></p>';
     }
 
+    public static function isActive()
+    {
+        return defined('PUBLISHPRESS_HUB_VERSION');
+    }
+
     public static function licensePageLink($textDomain)
     {
-        if (! self::isInstalled() || ! function_exists('admin_url')) {
+        if (! self::isActive() || ! function_exists('admin_url')) {
             return '';
         }
 

@@ -28,6 +28,13 @@ if (! function_exists('esc_url')) {
     }
 }
 
+if (! function_exists('admin_url')) {
+    function admin_url($path = '')
+    {
+        return 'https://example.test/wp-admin/' . ltrim((string) $path, '/');
+    }
+}
+
 if (! function_exists('self_admin_url')) {
     function self_admin_url($path = '')
     {
@@ -120,6 +127,7 @@ $licensePage = HubInstaller::licensePageLinkHtml(
 );
 check(strpos($licensePage, 'Manage licenses in the Hub') !== false, 'the Hub license link has a label');
 check(strpos($licensePage, 'page=publishpress-hub-plugins-dashboard') !== false, 'the link opens the Hub plugins dashboard');
+check(strpos($withKey, 'Manage licenses in the Hub') === false, 'a deactivated Hub hides the license link');
 check(strpos($withKey, '1.2.0') === false, 'the button does not pin a Hub version');
 check(strpos($withKey, 'Activated') !== false, 'status label is rendered');
 
@@ -139,6 +147,7 @@ $hubActive = $box->render([
 ]);
 check(strpos($hubActive, 'Install the Hub') === false, 'active Hub does not ask to install the Hub');
 check(strpos($hubActive, 'PublishPress Hub manages the license') !== false, 'active Hub explains who manages the license');
+check(strpos($hubActive, 'Manage licenses in the Hub') !== false, 'an active Hub shows the license link');
 
 $escaped = $box->render([
     'stored_key' => 'key',
