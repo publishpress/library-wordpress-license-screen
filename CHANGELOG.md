@@ -1,0 +1,8 @@
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+[1.0.0] - 8 Dec, 2026
+
+- Added: Shared license box for Settings > License.
+- Added: A stored license key stays in the plugin. A site with no key cannot save a new key.
+- Added: The box links to Install the Hub when PublishPress Hub is not active.
