@@ -1,6 +1,10 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+[1.0.3] - 8 Dec, 2026
+
+- Changed: Install the Hub downloads the current package from the production package server.
+
 [1.0.2] - 8 Dec, 2026
 
 - Changed: Install the Hub downloads the current package from the PublishPress package server. The URL is the staging host.

@@ -161,7 +161,7 @@ $escaped = $box->render([
 ]);
 check(strpos($escaped, '<script>') === false, 'display value is escaped');
 
-check(HubRelease::DOWNLOAD_URL === 'https://pkg-staging.publishpress.com/v1/packages/download/publishpress-hub/latest', 'the Hub package URL is the staging latest download');
+check(HubRelease::DOWNLOAD_URL === 'https://pkg.publishpress.com/v1/packages/download/publishpress-hub/latest', 'the Hub package URL is the production latest download');
 check(strpos(HubRelease::DOWNLOAD_URL, 'github.com') === false, 'the download does not use GitHub');
 check(substr(HubRelease::DOWNLOAD_URL, -7) === '/latest', 'the download URL does not pin a version');
 
