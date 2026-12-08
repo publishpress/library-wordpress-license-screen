@@ -140,6 +140,11 @@ class HubInstaller
     {
         $html = '<div class="publishpress-license-screen__hub plugin-card-' . esc_attr(self::PLUGIN_SLUG) . '">';
 
+        $html .= '<p class="description">' . esc_html__(
+            'PublishPress Hub is required to activate a new license. It also installs and updates your Pro plugins.',
+            $textDomain
+        ) . '</p>';
+
         if ($installedFile !== '') {
             $html .= self::activationLink($textDomain, $installedFile);
         } else {
@@ -154,10 +159,7 @@ class HubInstaller
             }
         }
 
-        $html .= '<p class="description">' . esc_html__(
-            'PublishPress Hub is required to activate a new license. It also installs and updates your Pro plugins.',
-            $textDomain
-        ) . '</p></div>';
+        $html .= '</div>';
 
         return $html;
     }

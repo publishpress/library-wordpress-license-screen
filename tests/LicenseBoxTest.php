@@ -114,6 +114,10 @@ check(strpos($withKey, 'Install the Hub') !== false, 'stored key still shows Ins
 check(strpos($withKey, '<button type="button"') !== false, 'Install the Hub is a button');
 check(strpos($withKey, 'data-slug="publishpress-hub"') !== false, 'the button installs publishpress-hub');
 check(strpos($withKey, 'PublishPress Hub is required to activate a new license.') !== false, 'the Hub description explains why it is required');
+check(
+    strpos($withKey, 'PublishPress Hub is required') < strpos($withKey, 'Install the Hub'),
+    'the Hub description is above the install button'
+);
 check(strpos($withKey, '<form') === false, 'the button is not a nested form');
 
 $installed = HubInstaller::controlHtml('publishpress-future-pro', 'publishpress-hub/publishpress-hub.php');
