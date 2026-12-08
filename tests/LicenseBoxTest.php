@@ -35,6 +35,13 @@ if (! function_exists('self_admin_url')) {
     }
 }
 
+if (! function_exists('wp_nonce_url')) {
+    function wp_nonce_url($actionUrl, $action = -1)
+    {
+        return $actionUrl . '&_wpnonce=nonce-' . $action;
+    }
+}
+
 if (! function_exists('wp_create_nonce')) {
     function wp_create_nonce($action)
     {
@@ -54,6 +61,7 @@ require dirname(__DIR__) . '/src/HubRelease.php';
 require dirname(__DIR__) . '/src/HubInstaller.php';
 require dirname(__DIR__) . '/src/LicenseBox.php';
 
+use PublishPress\WordPressLicenseScreen\HubInstaller;
 use PublishPress\WordPressLicenseScreen\HubRelease;
 use PublishPress\WordPressLicenseScreen\LicenseBox;
 use PublishPress\WordPressLicenseScreen\LicenseBoxPolicy;
@@ -96,8 +104,22 @@ $withKey = $box->render([
 check(strpos($withKey, 'name="license_key"') !== false, 'stored key renders the input');
 check(strpos($withKey, 'secret-key') === false, 'raw key is not rendered');
 check(strpos($withKey, 'Install the Hub') !== false, 'stored key still shows Install the Hub');
-check(strpos($withKey, '<button type="submit"') !== false, 'Install the Hub is a button');
-check(strpos($withKey, 'name="plugin" value="publishpress-hub"') !== false, 'the button starts the WordPress plugin installer');
+check(strpos($withKey, '<button type="button"') !== false, 'Install the Hub is a button');
+check(strpos($withKey, 'data-slug="publishpress-hub"') !== false, 'the button installs publishpress-hub');
+check(strpos($withKey, 'PublishPress Hub is required to activate a new license.') !== false, 'the Hub description explains why it is required');
+check(strpos($withKey, '<form') === false, 'the button is not a nested form');
+
+$installed = HubInstaller::controlHtml('publishpress-future-pro', 'publishpress-hub/publishpress-hub.php');
+check(strpos($installed, '>Activate<') !== false, 'an installed Hub shows Activate');
+check(strpos($installed, 'install-now') === false, 'an installed Hub does not show Install');
+check(strpos($installed, 'action=activate') !== false, 'Activate uses the WordPress activation URL');
+
+$licensePage = HubInstaller::licensePageLinkHtml(
+    'publishpress-future-pro',
+    'https://example.test/wp-admin/admin.php?page=publishpress-hub-plugins-dashboard'
+);
+check(strpos($licensePage, 'Manage licenses in the Hub') !== false, 'the Hub license link has a label');
+check(strpos($licensePage, 'page=publishpress-hub-plugins-dashboard') !== false, 'the link opens the Hub plugins dashboard');
 check(strpos($withKey, '1.2.0') === false, 'the button does not pin a Hub version');
 check(strpos($withKey, 'Activated') !== false, 'status label is rendered');
 
@@ -126,18 +148,9 @@ $escaped = $box->render([
 ]);
 check(strpos($escaped, '<script>') === false, 'display value is escaped');
 
-$release = HubRelease::zipFromReleasePayload([
-    'tag_name' => '9.9.9',
-    'assets' => [
-        ['name' => 'publishpress-hub-9.9.9.zip.sig', 'browser_download_url' => 'https://example.test/hub.sig'],
-        ['name' => 'publishpress-hub-9.9.9.zip', 'browser_download_url' => 'https://example.test/publishpress-hub-9.9.9.zip'],
-    ],
-]);
-check($release['version'] === '9.9.9', 'the release version comes from the payload');
-check($release['zip_url'] === 'https://example.test/publishpress-hub-9.9.9.zip', 'the zip is the release asset');
-check(HubRelease::LATEST_RELEASE_URL === 'https://api.github.com/repos/publishpress/publishpress-hub/releases/latest', 'the lookup uses the latest release');
-check(strpos(HubRelease::LATEST_RELEASE_URL, '1.2.0') === false, 'the lookup URL has no version');
-check(HubRelease::zipFromReleasePayload(['tag_name' => '1.0.0', 'assets' => []]) === null, 'a release without a zip is ignored');
+check(HubRelease::DOWNLOAD_URL === 'https://pkg-staging.publishpress.com/v1/packages/download/publishpress-hub/latest', 'the Hub package URL is the staging latest download');
+check(strpos(HubRelease::DOWNLOAD_URL, 'github.com') === false, 'the download does not use GitHub');
+check(substr(HubRelease::DOWNLOAD_URL, -7) === '/latest', 'the download URL does not pin a version');
 
 if ($failed > 0) {
     fwrite(STDERR, "$failed failed\n");

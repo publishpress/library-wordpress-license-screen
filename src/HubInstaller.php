@@ -6,11 +6,15 @@ namespace PublishPress\WordPressLicenseScreen;
  * Sends the Hub install through the WordPress plugin installer.
  *
  * update.php?action=install-plugin asks plugins_api for a download_link.
- * The filter below answers with the newest GitHub release zip.
+ * The filter below answers with the current Hub package.
  */
 class HubInstaller
 {
     public const PLUGIN_SLUG = 'publishpress-hub';
+
+    public const PLUGIN_FILE = 'publishpress-hub/publishpress-hub.php';
+
+    public const LICENSE_PAGE = 'publishpress-hub-plugins-dashboard';
 
     /**
      * @var bool
@@ -50,50 +54,195 @@ class HubInstaller
             return $result;
         }
 
-        $release = (new HubRelease())->latest();
-
-        if ($release === null) {
-            if (class_exists('WP_Error')) {
-                return new \WP_Error(
-                    'publishpress_hub_release',
-                    __('The latest PublishPress Hub release could not be found.', 'publishpress-license-screen')
-                );
-            }
-
-            return $result;
-        }
-
         return (object) [
             'name' => 'PublishPress Hub',
             'slug' => self::PLUGIN_SLUG,
-            'version' => $release['version'],
-            'download_link' => $release['zip_url'],
+            'download_link' => HubRelease::DOWNLOAD_URL,
             'homepage' => 'https://publishpress.com/hub',
         ];
     }
 
     /**
-     * Install form for users who can install plugins.
+     * Button that installs the Hub through the WordPress updates script.
+     *
+     * The button is not a form. The license screen already has a form, and a
+     * nested form would submit that screen instead of installing the plugin.
      */
+    public static function isInstalled()
+    {
+        if (defined('PUBLISHPRESS_HUB_VERSION')) {
+            return true;
+        }
+
+        return self::installedPluginFile() !== '';
+    }
+
+    /**
+     * Link to the Hub screen where licenses are managed.
+     *
+     * @param string $textDomain
+     * @param string $url
+     */
+    public static function licensePageLinkHtml($textDomain, $url)
+    {
+        if ($url === '') {
+            return '';
+        }
+
+        return '<p class="description publishpress-license-screen__hub-license"><a href="' . esc_url($url) . '">'
+            . esc_html__('Manage licenses in the Hub', $textDomain)
+            . '</a></p>';
+    }
+
+    public static function licensePageLink($textDomain)
+    {
+        if (! self::isInstalled() || ! function_exists('admin_url')) {
+            return '';
+        }
+
+        return self::licensePageLinkHtml(
+            $textDomain,
+            admin_url('admin.php?page=' . self::LICENSE_PAGE)
+        );
+    }
+
+    /**
+     * Plugin file relative to the plugins directory, or an empty string.
+     */
+    public static function installedPluginFile()
+    {
+        if (! defined('WP_PLUGIN_DIR')) {
+            return '';
+        }
+
+        $path = WP_PLUGIN_DIR . '/' . self::PLUGIN_FILE;
+
+        return is_file($path) ? self::PLUGIN_FILE : '';
+    }
+
     public static function renderButton($textDomain)
     {
-        if (function_exists('current_user_can') && ! current_user_can('install_plugins')) {
+        return self::controlHtml($textDomain, self::installedPluginFile());
+    }
+
+    /**
+     * Install button, or Activate when the Hub files are already on disk.
+     *
+     * @param string $textDomain
+     * @param string $installedFile Plugin basename. Empty when the Hub is not installed.
+     */
+    public static function controlHtml($textDomain, $installedFile)
+    {
+        $html = '<div class="publishpress-license-screen__hub plugin-card-' . esc_attr(self::PLUGIN_SLUG) . '">';
+
+        if ($installedFile !== '') {
+            $html .= self::activationLink($textDomain, $installedFile);
+        } else {
+            $canInstall = ! function_exists('current_user_can') || current_user_can('install_plugins');
+
+            if ($canInstall) {
+                self::enqueueInstallerScript();
+                $html .= '<button type="button" class="button button-primary install-now" data-slug="'
+                    . esc_attr(self::PLUGIN_SLUG) . '" data-name="PublishPress Hub">'
+                    . esc_html__('Install the Hub', $textDomain)
+                    . '</button>';
+            }
+        }
+
+        $html .= '<p class="description">' . esc_html__(
+            'PublishPress Hub is required to activate a new license. It also installs and updates your Pro plugins.',
+            $textDomain
+        ) . '</p></div>';
+
+        return $html;
+    }
+
+    private static function activationLink($textDomain, $pluginFile)
+    {
+        if (function_exists('current_user_can') && ! current_user_can('activate_plugins')) {
             return '';
         }
 
-        if (! function_exists('self_admin_url') || ! function_exists('wp_create_nonce')) {
+        if (! function_exists('wp_nonce_url') || ! function_exists('self_admin_url')) {
             return '';
         }
 
-        $action = self_admin_url('update.php');
-        $nonce = wp_create_nonce('install-plugin_' . self::PLUGIN_SLUG);
+        $url = wp_nonce_url(
+            self_admin_url('plugins.php?action=activate&plugin=' . rawurlencode($pluginFile)),
+            'activate-plugin_' . $pluginFile
+        );
 
-        return '<form method="get" class="publishpress-license-screen__hub" action="' . esc_url($action) . '">'
-            . '<input type="hidden" name="action" value="install-plugin" />'
-            . '<input type="hidden" name="plugin" value="' . esc_attr(self::PLUGIN_SLUG) . '" />'
-            . '<input type="hidden" name="_wpnonce" value="' . esc_attr($nonce) . '" />'
-            . '<button type="submit" class="button button-primary">'
-            . esc_html__('Install the Hub', $textDomain)
-            . '</button></form>';
+        return '<a class="button button-primary" href="' . esc_url($url) . '">'
+            . esc_html__('Activate', $textDomain)
+            . '</a>';
+    }
+
+    private static function enqueueInstallerScript()
+    {
+        static $enqueued = false;
+
+        if ($enqueued || ! function_exists('wp_enqueue_script') || ! function_exists('wp_add_inline_script')) {
+            return;
+        }
+
+        $enqueued = true;
+
+        wp_enqueue_script('updates');
+        wp_add_inline_script('updates', self::installerScript());
+    }
+
+    private static function installerScript()
+    {
+        $slug = self::PLUGIN_SLUG;
+
+        return <<<JS
+(function ($) {
+    $(document).on('click', '.publishpress-license-screen__hub .install-now', function (event) {
+        event.preventDefault();
+
+        var \$button = $(this);
+
+        if (\$button.hasClass('updating-message') || \$button.prop('disabled')) {
+            return;
+        }
+
+        wp.updates.installPlugin({
+            slug: \$button.data('slug') || '{$slug}',
+            success: function (response) {
+                \$button.removeClass('updating-message').prop('disabled', true).text(
+                    wp.i18n.__('Installed!')
+                );
+
+                if (response && response.activateUrl) {
+                    \$button.after(
+                        ' <a class="button button-primary" href="' + response.activateUrl + '">'
+                        + wp.i18n.__('Activate') + '</a>'
+                    );
+                }
+            },
+            error: function (response) {
+                if (response && wp.updates.maybeHandleCredentialError(response, 'install-plugin')) {
+                    \$button.removeClass('updating-message');
+                    return;
+                }
+
+                var message = response && response.errorMessage
+                    ? response.errorMessage
+                    : wp.i18n.__('The Hub could not be installed.');
+
+                \$button.removeClass('updating-message').prop('disabled', false);
+
+                var \$error = \$button.siblings('.publishpress-license-screen__hub-error');
+
+                if (! \$error.length) {
+                    \$error = $('<p class="publishpress-license-screen__hub-error" role="alert"></p>').insertAfter(\$button);
+                }
+
+                \$error.text(message);
+            }
+        });
+    });
+})(jQuery);
+JS;
     }
 }

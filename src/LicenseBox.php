@@ -92,6 +92,8 @@ class LicenseBox
             ) . '</p>';
         }
 
+        $html .= HubInstaller::licensePageLink($textDomain);
+
         $html .= '</div>';
 
         return $html;
