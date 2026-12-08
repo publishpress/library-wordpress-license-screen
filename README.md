@@ -6,7 +6,7 @@ Shared license box for PublishPress Pro plugins. Each plugin keeps its own store
 
 - A stored key shows the key field. The user can replace that key.
 - An empty key hides the field. A new user cannot save a key in the plugin.
-- The box links to [Install the Hub](https://publishpress.com/hub) when `PUBLISHPRESS_HUB_VERSION` is not defined.
+- The box shows an Install the Hub button when `PUBLISHPRESS_HUB_VERSION` is not defined. The button installs the newest GitHub release through the WordPress plugin installer.
 - When the Hub is active and the plugin has no key, the box says the Hub manages the license.
 
 Call `acceptsSubmittedKey()` before you store a posted key.

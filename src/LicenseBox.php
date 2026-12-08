@@ -8,7 +8,7 @@ namespace PublishPress\WordPressLicenseScreen;
 class LicenseBox
 {
     /**
-     * Page where the Hub plugin is downloaded.
+     * Product page for the Hub. The install button does not use this URL.
      */
     public const HUB_URL = 'https://publishpress.com/hub';
 
@@ -84,11 +84,7 @@ class LicenseBox
         }
 
         if ($showHub) {
-            $html .= '<p class="description publishpress-license-screen__hub"><a href="'
-                . esc_url(self::HUB_URL)
-                . '" target="_blank" rel="noopener noreferrer">'
-                . esc_html__('Install the Hub', $textDomain)
-                . '</a></p>';
+            $html .= HubInstaller::renderButton($textDomain);
         } elseif (! $showKey) {
             $html .= '<p class="description">' . esc_html__(
                 'PublishPress Hub manages the license for this plugin.',

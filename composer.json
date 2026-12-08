@@ -3,7 +3,7 @@
   "description": "Shared Settings > License screen for PublishPress plugins.",
   "type": "library",
   "license": "GPL-2.0-or-later",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "homepage": "https://publishpress.com/",
   "authors": [
     {
@@ -17,7 +17,10 @@
   "autoload": {
     "psr-4": {
       "PublishPress\\WordPressLicenseScreen\\": "src/"
-    }
+    },
+    "files": [
+      "src/bootstrap.php"
+    ]
   },
   "minimum-stability": "dev",
   "prefer-stable": true

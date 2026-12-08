@@ -28,9 +28,33 @@ if (! function_exists('esc_url')) {
     }
 }
 
+if (! function_exists('self_admin_url')) {
+    function self_admin_url($path = '')
+    {
+        return 'https://example.test/wp-admin/' . ltrim((string) $path, '/');
+    }
+}
+
+if (! function_exists('wp_create_nonce')) {
+    function wp_create_nonce($action)
+    {
+        return 'nonce-' . $action;
+    }
+}
+
+if (! function_exists('current_user_can')) {
+    function current_user_can($capability)
+    {
+        return true;
+    }
+}
+
 require dirname(__DIR__) . '/src/LicenseBoxPolicy.php';
+require dirname(__DIR__) . '/src/HubRelease.php';
+require dirname(__DIR__) . '/src/HubInstaller.php';
 require dirname(__DIR__) . '/src/LicenseBox.php';
 
+use PublishPress\WordPressLicenseScreen\HubRelease;
 use PublishPress\WordPressLicenseScreen\LicenseBox;
 use PublishPress\WordPressLicenseScreen\LicenseBoxPolicy;
 
@@ -72,7 +96,9 @@ $withKey = $box->render([
 check(strpos($withKey, 'name="license_key"') !== false, 'stored key renders the input');
 check(strpos($withKey, 'secret-key') === false, 'raw key is not rendered');
 check(strpos($withKey, 'Install the Hub') !== false, 'stored key still shows Install the Hub');
-check(strpos($withKey, 'https://publishpress.com/hub') !== false, 'Hub link points at publishpress.com/hub');
+check(strpos($withKey, '<button type="submit"') !== false, 'Install the Hub is a button');
+check(strpos($withKey, 'name="plugin" value="publishpress-hub"') !== false, 'the button starts the WordPress plugin installer');
+check(strpos($withKey, '1.2.0') === false, 'the button does not pin a Hub version');
 check(strpos($withKey, 'Activated') !== false, 'status label is rendered');
 
 $withoutKey = $box->render([
@@ -82,7 +108,7 @@ $withoutKey = $box->render([
     'input_id' => 'future_pro_license_key',
     'hub_active' => false,
 ]);
-check(strpos($withoutKey, '<input') === false, 'new user has no key input');
+check(strpos($withoutKey, 'name="license_key"') === false, 'new user has no key input');
 check(strpos($withoutKey, 'Install the Hub') !== false, 'new user sees Install the Hub');
 
 $hubActive = $box->render([
@@ -99,6 +125,19 @@ $escaped = $box->render([
     'hub_active' => true,
 ]);
 check(strpos($escaped, '<script>') === false, 'display value is escaped');
+
+$release = HubRelease::zipFromReleasePayload([
+    'tag_name' => '9.9.9',
+    'assets' => [
+        ['name' => 'publishpress-hub-9.9.9.zip.sig', 'browser_download_url' => 'https://example.test/hub.sig'],
+        ['name' => 'publishpress-hub-9.9.9.zip', 'browser_download_url' => 'https://example.test/publishpress-hub-9.9.9.zip'],
+    ],
+]);
+check($release['version'] === '9.9.9', 'the release version comes from the payload');
+check($release['zip_url'] === 'https://example.test/publishpress-hub-9.9.9.zip', 'the zip is the release asset');
+check(HubRelease::LATEST_RELEASE_URL === 'https://api.github.com/repos/publishpress/publishpress-hub/releases/latest', 'the lookup uses the latest release');
+check(strpos(HubRelease::LATEST_RELEASE_URL, '1.2.0') === false, 'the lookup URL has no version');
+check(HubRelease::zipFromReleasePayload(['tag_name' => '1.0.0', 'assets' => []]) === null, 'a release without a zip is ignored');
 
 if ($failed > 0) {
     fwrite(STDERR, "$failed failed\n");
