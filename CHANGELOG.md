@@ -1,6 +1,17 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+[Unreleased]
+
+[1.0.4] - 8 Dec, 2026
+
+- Changed: A stored license key keeps working in the plugin. The Hub prompt on that screen is a suggestion. A site with no key still requires the Hub for a new license.
+- Changed: The license screen ships its own stylesheet. Plugins do not style the box.
+- Added: Reset license fires publishpress_license_screen_reset with the plugin slug. The plugin clears its own key.
+- Added: Activate shows when a stored license is not valid. It fires publishpress_license_screen_activate with the plugin slug. The plugin saves its own key.
+- Changed: An active Hub hides the license key field. The field shows only while Hub is inactive and a key is stored.
+- Changed: The license button label is "Activate the license". The Hub button label is "Activate the Hub".
+
 [1.0.3] - 8 Dec, 2026
 
 - Changed: Install the Hub downloads the current package from the production package server.

@@ -11,10 +11,18 @@ namespace PublishPress\WordPressLicenseScreen;
 class LicenseBoxPolicy
 {
     /**
+     * The key field is for a site that still keeps its own key.
+     * An active Hub hides the field.
+     *
      * @param string $storedKey Raw stored license key. Empty when the site has no key.
+     * @param bool   $hubActive True when PublishPress Hub is active.
      */
-    public function showsKeyField(string $storedKey): bool
+    public function showsKeyField(string $storedKey, bool $hubActive = false): bool
     {
+        if ($hubActive) {
+            return false;
+        }
+
         return trim($storedKey) !== '';
     }
 
@@ -25,7 +33,7 @@ class LicenseBoxPolicy
      */
     public function acceptsSubmittedKey(string $storedKey): bool
     {
-        return $this->showsKeyField($storedKey);
+        return trim($storedKey) !== '';
     }
 
     public function showsHubInstallMessage(bool $hubActive): bool

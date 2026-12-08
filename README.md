@@ -1,11 +1,11 @@
 # publishpress/wordpress-license-screen
 
-Shared license box for PublishPress Pro plugins. Each plugin keeps its own stored key, nonce, and EDD validation. This library renders the box and decides whether a new key can be saved.
+Shared license box for PublishPress Pro plugins. Each plugin keeps its own stored key, nonce, and EDD validation. This library renders the box, prints its stylesheet, and decides whether a new key can be saved.
 
 ## Behavior
 
-- A stored key shows the key field. The user can replace that key.
-- An empty key hides the field. A new user cannot save a key in the plugin.
+- A stored key shows the key field while Hub is inactive. The user can replace that key. An active Hub hides the field.
+- An empty key hides the field. A new user cannot save a key in the plugin. The Hub prompt says the Hub is required.
 - The box shows an Install the Hub button when `PUBLISHPRESS_HUB_VERSION` is not defined. The button installs the current Hub package through the WordPress plugin installer. The download URL is `HubRelease::DOWNLOAD_URL`.
 - When the Hub is active and the plugin has no key, the box says the Hub manages the license.
 

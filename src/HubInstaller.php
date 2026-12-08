@@ -125,25 +125,41 @@ class HubInstaller
         return is_file($path) ? self::PLUGIN_FILE : '';
     }
 
-    public static function renderButton($textDomain)
+    /**
+     * @param string $textDomain
+     * @param bool   $suggest True when the plugin already has a license key.
+     */
+    public static function renderButton($textDomain, $suggest = false)
     {
-        return self::controlHtml($textDomain, self::installedPluginFile());
+        return self::controlHtml($textDomain, self::installedPluginFile(), $suggest);
     }
 
     /**
      * Install button, or Activate when the Hub files are already on disk.
      *
+     * A stored key gets a suggestion. An empty key gets a requirement.
+     *
      * @param string $textDomain
      * @param string $installedFile Plugin basename. Empty when the Hub is not installed.
+     * @param bool   $suggest       True when the plugin already has a license key.
      */
-    public static function controlHtml($textDomain, $installedFile)
+    public static function controlHtml($textDomain, $installedFile, $suggest = false)
     {
         $html = '<div class="publishpress-license-screen__hub plugin-card-' . esc_attr(self::PLUGIN_SLUG) . '">';
 
-        $html .= '<p class="description">' . esc_html__(
-            'PublishPress Hub is required to activate a new license. It also installs and updates your Pro plugins.',
-            $textDomain
-        ) . '</p>';
+        if ($suggest) {
+            $message = esc_html__(
+                'Install PublishPress Hub to manage licenses and update your Pro plugins. This license key keeps working in this plugin.',
+                $textDomain
+            );
+        } else {
+            $message = esc_html__(
+                'PublishPress Hub is required to activate a new license. It also installs and updates your Pro plugins.',
+                $textDomain
+            );
+        }
+
+        $html .= '<p class="description">' . $message . '</p>';
 
         if ($installedFile !== '') {
             $html .= self::activationLink($textDomain, $installedFile);
@@ -180,7 +196,7 @@ class HubInstaller
         );
 
         return '<a class="button button-primary" href="' . esc_url($url) . '">'
-            . esc_html__('Activate', $textDomain)
+            . esc_html__('Activate the Hub', $textDomain)
             . '</a>';
     }
 
@@ -223,7 +239,7 @@ class HubInstaller
                 if (response && response.activateUrl) {
                     \$button.after(
                         ' <a class="button button-primary" href="' + response.activateUrl + '">'
-                        + wp.i18n.__('Activate') + '</a>'
+                        + wp.i18n.__('Activate the Hub') + '</a>'
                     );
                 }
             },

@@ -9,6 +9,7 @@ if (! function_exists('publishpress_license_screen_register_hub_installer')) {
     function publishpress_license_screen_register_hub_installer()
     {
         HubInstaller::register();
+        LicenseActions::register();
     }
 }
 

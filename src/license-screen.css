@@ -1,0 +1,49 @@
+.publishpress-license-screen input {
+    width: 300px;
+}
+
+.publishpress-license-screen__status {
+    display: inline-block;
+    margin: 10px 0 0;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.7;
+}
+
+.publishpress-license-screen__status--valid {
+    color: #135e1a;
+    background: #e6f4e8;
+}
+
+.publishpress-license-screen__status--valid span {
+    color: #135e1a;
+}
+
+.publishpress-license-screen__status--invalid {
+    color: #8a2424;
+    background: #fcf0f1;
+}
+
+.publishpress-license-screen__status--invalid span {
+    color: #8a2424;
+}
+
+.publishpress-license-screen > .description {
+    margin: 12px 0 0;
+}
+
+.publishpress-license-screen__actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.publishpress-license-screen__hub {
+    margin-top: 20px;
+}
+
+.publishpress-license-screen__hub .description {
+    margin: 0 0 12px;
+}
