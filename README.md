@@ -31,4 +31,6 @@ if (! $box->acceptsSubmittedKey($storedKey)) {
 
 Place the box on the plugin Settings screen, on a tab named License.
 
+The package loads through the version loader. Composer includes `src/include.php`. That file registers this copy. On `plugins_loaded`, the newest copy loads `src/autoload.php`.
+
 Future Pro is the first consumer. Other plugins still render `PublishPress\WordPressEDDLicense\Setting\Field\License_key` until they switch to this library.

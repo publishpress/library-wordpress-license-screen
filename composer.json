@@ -3,7 +3,7 @@
   "description": "Shared Settings > License screen for PublishPress plugins.",
   "type": "library",
   "license": "GPL-2.0-or-later",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "homepage": "https://publishpress.com/",
   "authors": [
     {
@@ -14,12 +14,32 @@
   "require": {
     "php": ">=7.2.5"
   },
+  "require-dev": {
+    "publishpress/version-loader-generator": "^1.0"
+  },
   "autoload": {
-    "psr-4": {
-      "PublishPress\\WordPressLicenseScreen\\": "src/"
-    },
     "files": [
-      "src/bootstrap.php"
+      "src/include.php"
+    ]
+  },
+  "extra": {
+    "generator": {
+      "lib-class-test": "class_exists('PublishPress\\\\WordPressLicenseScreen\\\\LicenseBox', false)",
+      "src-dir": "src",
+      "action-initialize-priority": "-150",
+      "action-register-priority": "-190",
+      "generate-test-file": false
+    }
+  },
+  "scripts": {
+    "generate-loader-files": [
+      "vendor/bin/version-loader-generator"
+    ],
+    "post-install-cmd": [
+      "@generate-loader-files"
+    ],
+    "post-update-cmd": [
+      "@generate-loader-files"
     ]
   },
   "minimum-stability": "dev",

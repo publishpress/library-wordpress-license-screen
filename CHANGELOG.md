@@ -3,6 +3,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 [Unreleased]
 
+[1.0.5] - 8 Dec, 2026
+
+- Changed: The library loads through the version loader. The newest copy on the site is the one that runs.
+
 [1.0.4] - 8 Dec, 2026
 
 - Changed: A stored license key keeps working in the plugin. The Hub prompt on that screen is a suggestion. A site with no key still requires the Hub for a new license.
