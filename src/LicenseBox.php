@@ -69,19 +69,24 @@ class LicenseBox
         $showKey = $this->policy->showsKeyField($storedKey, $hubActive);
         $showHub = $this->policy->showsHubInstallMessage($hubActive);
         $statusClass = $status === 'valid' ? 'valid' : 'invalid';
+        $tone = $showKey ? $statusClass : 'hub';
 
         self::ensureStyle();
 
-        $html = '<div class="publishpress-license-screen" id="' . esc_attr($inputId) . '">';
+        $html = '<div class="publishpress-license-screen publishpress-license-screen--' . esc_attr($tone)
+            . '" id="' . esc_attr($inputId) . '">';
 
         if ($showKey) {
+            $html .= '<div class="publishpress-license-screen__key">';
             $html .= '<input type="text" class="regular-text" name="' . esc_attr($inputName) . '" id="'
-                . esc_attr($inputId . '_field') . '" value="' . esc_attr($displayValue) . '" />';
+                . esc_attr($inputId . '_field') . '" value="' . esc_attr($displayValue)
+                . '" aria-label="' . esc_attr__('License key', 'publishpress-wordpress-license-screen') . '" />';
 
             $html .= '<div class="publishpress-license-screen__status publishpress-license-screen__status--'
                 . esc_attr($statusClass) . '">'
                 . esc_html__('Status: ', 'publishpress-wordpress-license-screen')
                 . '<span>' . esc_html($this->statusLabel($status)) . '</span></div>';
+            $html .= '</div>';
 
             $html .= '<p class="description">' . esc_html__(
                 'Enter the license key to enable plugin updates. Entering a new key replaces the existing one.',
@@ -108,8 +113,24 @@ class LicenseBox
         }
 
         $html .= '</div>';
+        $html .= self::rowScript();
 
         return $html;
+    }
+
+    /**
+     * The settings row label is the left column of a form table.
+     * Hide that cell and let this box use the full row.
+     */
+    private static function rowScript()
+    {
+        return '<script>(function(){var box=document.currentScript&&document.currentScript.previousElementSibling;'
+            . 'if(!box||!box.classList||!box.classList.contains("publishpress-license-screen")){return;}'
+            . 'var td=box.closest&&box.closest("td");var tr=td&&td.parentElement;'
+            . 'if(!tr||tr.getAttribute("data-pp-license-row")==="1"){return;}'
+            . 'tr.setAttribute("data-pp-license-row","1");var span=tr.cells.length;var i;'
+            . 'for(i=0;i<span;i++){if(tr.cells[i].tagName==="TH"){tr.cells[i].hidden=true;}}'
+            . 'if(span>1){td.colSpan=span;}})();</script>';
     }
 
     /**
@@ -150,7 +171,8 @@ class LicenseBox
     }
 
     /**
-     * Reset clears a stored key. Activate saves a key that is not valid yet.
+     * Reset clears a stored key. Activate saves the key in the field.
+     * A valid license uses the same action, with a label that says the key is replaced.
      *
      * @param string $pluginSlug
      * @param string $status
@@ -170,11 +192,13 @@ class LicenseBox
                 . esc_attr(wp_create_nonce('publishpress_license_screen')) . '" />';
         }
 
-        if ($status !== 'valid') {
-            $html .= '<button type="submit" class="button button-primary" name="publishpress_license_screen_action" value="activate">'
-                . esc_html__('Activate the license', 'publishpress-wordpress-license-screen')
-                . '</button>';
-        }
+        $activateLabel = $status === 'valid'
+            ? esc_html__('Replace and activate the license', 'publishpress-wordpress-license-screen')
+            : esc_html__('Activate the license', 'publishpress-wordpress-license-screen');
+
+        $html .= '<button type="submit" class="button button-primary" name="publishpress_license_screen_action" value="activate">'
+            . $activateLabel
+            . '</button>';
 
         $html .= '<button type="submit" class="button" name="publishpress_license_screen_action" value="reset">'
             . esc_html__('Reset license', 'publishpress-wordpress-license-screen')

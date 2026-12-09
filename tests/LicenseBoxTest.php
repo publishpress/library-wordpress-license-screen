@@ -21,6 +21,13 @@ if (! function_exists('esc_html__')) {
     }
 }
 
+if (! function_exists('esc_attr__')) {
+    function esc_attr__($text, $domain = 'default')
+    {
+        return esc_attr($text);
+    }
+}
+
 if (! function_exists('esc_url')) {
     function esc_url($url)
     {
@@ -127,7 +134,7 @@ check(strpos($withKey, 'Install the Hub') !== false, 'stored key still shows Ins
 check(strpos($withKey, '<button type="button"') !== false, 'Install the Hub is a button');
 check(strpos($withKey, 'data-slug="publishpress-hub"') !== false, 'the button installs publishpress-hub');
 check(strpos($withKey, 'This license key keeps working in this plugin.') !== false, 'a stored key suggests the Hub');
-check(strpos($withKey, 'PublishPress Hub is required to activate a new license.') === false, 'a stored key does not require the Hub');
+check(strpos($withKey, 'Install PublishPress Hub to activate a new license.') === false, 'a stored key does not require the Hub');
 check(
     strpos($withKey, 'This license key keeps working in this plugin.') < strpos($withKey, 'Install the Hub'),
     'the Hub description is above the install button'
@@ -135,7 +142,9 @@ check(
 check(strpos($withKey, '<form') === false, 'the button is not a nested form');
 check(strpos($withKey, 'name="publishpress_license_screen_action" value="reset"') !== false, 'a stored key can reset the license');
 check(strpos($withKey, 'value="publishpress-future-pro"') !== false, 'reset sends the plugin slug');
-check(strpos($withKey, 'name="publishpress_license_screen_action" value="activate"') === false, 'an activated license has no Activate button');
+check(strpos($withKey, 'name="publishpress_license_screen_action" value="activate"') !== false, 'an activated license can replace the key');
+check(strpos($withKey, '>Replace and activate the license<') !== false, 'an activated license says Replace and activate the license');
+check(strpos($withKey, '>Activate the license<') === false, 'an activated license does not say Activate the license');
 
 $inactive = $box->render([
     'stored_key' => 'secret-key',
@@ -150,7 +159,10 @@ check(strpos($inactive, '>Activate the license<') !== false, 'the license button
 check(strpos($inactive, 'name="publishpress_license_screen_action" value="reset"') !== false, 'an inactive license can still be reset');
 
 $installed = HubInstaller::controlHtml('publishpress-hub/publishpress-hub.php');
+$installedWithKey = HubInstaller::controlHtml('publishpress-hub/publishpress-hub.php', true);
 check(strpos($installed, '>Activate the Hub<') !== false, 'an installed Hub shows Activate the Hub');
+check(strpos($installedWithKey, 'Activate PublishPress Hub to manage licenses') !== false, 'an installed Hub asks to activate it');
+check(strpos($installedWithKey, 'Install PublishPress Hub to manage') === false, 'an installed Hub does not ask to install it');
 check(strpos($installed, 'install-now') === false, 'an installed Hub does not show Install');
 check(strpos($installed, 'action=activate') !== false, 'Activate uses the WordPress activation URL');
 
@@ -162,6 +174,10 @@ check(strpos($licensePage, 'page=publishpress-hub-plugins-dashboard') !== false,
 check(strpos($withKey, 'Manage licenses in the Hub') === false, 'a deactivated Hub hides the license link');
 check(strpos($withKey, '1.2.0') === false, 'the button does not pin a Hub version');
 check(strpos($withKey, 'Activated') !== false, 'status label is rendered');
+check(strpos($withKey, 'publishpress-license-screen--valid') !== false, 'an activated license uses the valid tone');
+check(strpos($withKey, 'publishpress-license-screen__key') !== false, 'the key and the status share a row');
+check(strpos($withKey, 'aria-label="License key"') !== false, 'the key field has an accessible name');
+check(strpos($inactive, 'publishpress-license-screen--invalid') !== false, 'an expired license uses the invalid tone');
 
 $withoutKey = $box->render([
     'stored_key' => '',
@@ -172,9 +188,10 @@ $withoutKey = $box->render([
 ]);
 check(strpos($withoutKey, 'name="license_key"') === false, 'new user has no key input');
 check(strpos($withoutKey, 'Install the Hub') !== false, 'new user sees Install the Hub');
-check(strpos($withoutKey, 'PublishPress Hub is required to activate a new license.') !== false, 'a new license requires the Hub');
+check(strpos($withoutKey, 'Install PublishPress Hub to activate a new license.') !== false, 'a new license requires the Hub');
 check(strpos($withoutKey, 'This license key keeps working in this plugin.') === false, 'a new user does not see the stored-key suggestion');
 check(strpos($withoutKey, 'publishpress_license_screen_action') === false, 'a new user has no license action');
+check(strpos($withoutKey, 'publishpress-license-screen--hub') !== false, 'a screen with no key uses the hub tone');
 
 $GLOBALS['license_screen_actions'] = [];
 LicenseActions::dispatch([
@@ -268,7 +285,8 @@ $escaped = $box->render([
     'input_name' => 'license_key',
     'hub_active' => false,
 ]);
-check(strpos($escaped, '<script>') === false, 'display value is escaped');
+check(strpos($escaped, '"><script>') === false, 'display value is escaped');
+check(strpos($escaped, 'value="&quot;&gt;&lt;script&gt;"') !== false, 'the display value stays in the attribute');
 
 $licenseKey = new LicenseKey();
 $storedLicense = 'abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789';

@@ -143,14 +143,19 @@ class HubInstaller
     {
         $html = '<div class="publishpress-license-screen__hub plugin-card-' . esc_attr(self::PLUGIN_SLUG) . '">';
 
-        if ($suggest) {
+        if ($installedFile !== '' && $suggest) {
+            $message = esc_html__(
+                'Activate PublishPress Hub to manage licenses and update your Pro plugins. This license key keeps working in this plugin.',
+                'publishpress-wordpress-license-screen'
+            );
+        } elseif ($suggest) {
             $message = esc_html__(
                 'Install PublishPress Hub to manage licenses and update your Pro plugins. This license key keeps working in this plugin.',
                 'publishpress-wordpress-license-screen'
             );
         } else {
             $message = esc_html__(
-                'PublishPress Hub is required to activate a new license. It also installs and updates your Pro plugins.',
+                'Install PublishPress Hub to activate a new license. It also installs and updates your Pro plugins.',
                 'publishpress-wordpress-license-screen'
             );
         }
