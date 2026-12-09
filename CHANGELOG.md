@@ -3,6 +3,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 [Unreleased]
 
+[1.0.7] - 8 Dec, 2026
+
+- Added: Translations for the license screen.
+
 [1.0.6] - 8 Dec, 2026
 
 - Added: `LicenseKey` masks a key, keeps the stored key when the posted value is empty or the mask, and calls the EDD library to validate or deactivate it. The plugin stores the result.
