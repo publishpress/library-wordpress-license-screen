@@ -23,7 +23,8 @@
     "squizlabs/php_codesniffer": "^3.8",
     "overtrue/phplint": "^9.1",
     "friendsofphp/php-cs-fixer": "^3.49",
-    "phpstan/phpstan": "^1.10"    
+    "phpstan/phpstan": "^1.10",
+    "publishpress/dev-workspace": "^2.1.0"
   },
   "autoload": {
     "files": [
@@ -46,48 +47,6 @@
     }
   },
   "scripts": {
-"check": [
-      "@check:php",
-      "@check:lint",
-      "@check:cs"
-    ],
-    "check:php": [
-      "@check:php-7.2",
-      "@check:php-7.4",
-      "@check:php-8.0",
-      "@check:php-8.1",
-      "@check:php-8.2",
-      "@check:php-8.3",
-      "@check:php-8.4"
-    ],
-    "check:php-7.4": "phpcs --standard=.phpcs-php-compatibility.xml --runtime-set testVersion 7.4",
-    "check:php-8.0": "phpcs --standard=.phpcs-php-compatibility.xml --runtime-set testVersion 8.0",
-    "check:php-8.1": "phpcs --standard=.phpcs-php-compatibility.xml --runtime-set testVersion 8.1",
-    "check:php-8.2": "phpcs --standard=.phpcs-php-compatibility.xml --runtime-set testVersion 8.2",
-    "check:php-8.3": "phpcs --standard=.phpcs-php-compatibility.xml --runtime-set testVersion 8.3",
-    "check:php-8.4": "phpcs --standard=.phpcs-php-compatibility.xml --runtime-set testVersion 8.4",
-    "check:lint": "phplint --no-cache",
-    "check:cs": "phpcs",
-    "check:stan": "phpstan",
-    "translate": [
-      "vendor/bin/publishpress-translate translate"
-    ],
-    "translate:pot": "vendor/bin/publishpress-translate pot",
-    "translate:dry-run": [
-      "vendor/bin/publishpress-translate translate --dry-run"
-    ],
-    "translate:download": [
-      "vendor/bin/publishpress-translate download"
-    ],
-    "translate:upload": [
-      "vendor/bin/publishpress-translate upload"
-    ],
-    "translate:force": [
-      "vendor/bin/publishpress-translate translate --force"
-    ],
-    "translate:force-custom": [
-      "vendor/bin/publishpress-translate translate --force --custom"
-    ],
     "generate-loader-files": [
       "vendor/bin/version-loader-generator"
     ],
@@ -102,7 +61,11 @@
   "prefer-stable": true,
   "config": {
     "allow-plugins": {
-      "dealerdirect/phpcodesniffer-composer-installer": true
+      "dealerdirect/phpcodesniffer-composer-installer": true,
+      "publishpress/dev-workspace": true,
+      "php-http/discovery": true,
+      "composer/installers": true,
+      "phpstan/extension-installer": true
     }
   }
 }

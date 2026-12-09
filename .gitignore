@@ -4,3 +4,4 @@ vendor
 /.env.testing
 .phpunit.result.cache
 .env
+.cache
