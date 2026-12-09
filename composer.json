@@ -47,6 +47,8 @@
     }
   },
   "scripts": {
+    "build:js": "echo 'No JavaScript assets.'",
+    "lint:js": "echo 'No JavaScript assets.'",
     "generate-loader-files": [
       "vendor/bin/version-loader-generator"
     ],
