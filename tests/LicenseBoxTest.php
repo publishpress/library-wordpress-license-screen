@@ -117,7 +117,6 @@ $withKey = $box->render([
     'status_label' => 'Activated',
     'plugin_slug' => 'publishpress-future-pro',
     'hub_active' => false,
-    'text_domain' => 'publishpress-future-pro',
 ]);
 check(strpos($withKey, 'name="license_key"') !== false, 'stored key renders the input');
 check(strpos($withKey, 'secret-key') === false, 'raw key is not rendered');
@@ -147,13 +146,12 @@ check(strpos($inactive, 'name="publishpress_license_screen_action" value="activa
 check(strpos($inactive, '>Activate the license<') !== false, 'the license button says Activate the license');
 check(strpos($inactive, 'name="publishpress_license_screen_action" value="reset"') !== false, 'an inactive license can still be reset');
 
-$installed = HubInstaller::controlHtml('publishpress-future-pro', 'publishpress-hub/publishpress-hub.php');
+$installed = HubInstaller::controlHtml('publishpress-hub/publishpress-hub.php');
 check(strpos($installed, '>Activate the Hub<') !== false, 'an installed Hub shows Activate the Hub');
 check(strpos($installed, 'install-now') === false, 'an installed Hub does not show Install');
 check(strpos($installed, 'action=activate') !== false, 'Activate uses the WordPress activation URL');
 
 $licensePage = HubInstaller::licensePageLinkHtml(
-    'publishpress-future-pro',
     'https://example.test/wp-admin/admin.php?page=publishpress-hub-plugins-dashboard'
 );
 check(strpos($licensePage, 'Manage licenses in the Hub') !== false, 'the Hub license link has a label');

@@ -80,17 +80,16 @@ class HubInstaller
     /**
      * Link to the Hub screen where licenses are managed.
      *
-     * @param string $textDomain
      * @param string $url
      */
-    public static function licensePageLinkHtml($textDomain, $url)
+    public static function licensePageLinkHtml($url)
     {
         if ($url === '') {
             return '';
         }
 
         return '<p class="description publishpress-license-screen__hub-license"><a href="' . esc_url($url) . '">'
-            . esc_html__('Manage licenses in the Hub', $textDomain)
+            . esc_html__('Manage licenses in the Hub', 'publishpress-wordpress-license-screen')
             . '</a></p>';
     }
 
@@ -99,14 +98,13 @@ class HubInstaller
         return defined('PUBLISHPRESS_HUB_VERSION');
     }
 
-    public static function licensePageLink($textDomain)
+    public static function licensePageLink()
     {
         if (! self::isActive() || ! function_exists('admin_url')) {
             return '';
         }
 
         return self::licensePageLinkHtml(
-            $textDomain,
             admin_url('admin.php?page=' . self::LICENSE_PAGE)
         );
     }
@@ -126,12 +124,11 @@ class HubInstaller
     }
 
     /**
-     * @param string $textDomain
-     * @param bool   $suggest True when the plugin already has a license key.
+     * @param bool $suggest True when the plugin already has a license key.
      */
-    public static function renderButton($textDomain, $suggest = false)
+    public static function renderButton($suggest = false)
     {
-        return self::controlHtml($textDomain, self::installedPluginFile(), $suggest);
+        return self::controlHtml(self::installedPluginFile(), $suggest);
     }
 
     /**
@@ -139,30 +136,29 @@ class HubInstaller
      *
      * A stored key gets a suggestion. An empty key gets a requirement.
      *
-     * @param string $textDomain
      * @param string $installedFile Plugin basename. Empty when the Hub is not installed.
      * @param bool   $suggest       True when the plugin already has a license key.
      */
-    public static function controlHtml($textDomain, $installedFile, $suggest = false)
+    public static function controlHtml($installedFile, $suggest = false)
     {
         $html = '<div class="publishpress-license-screen__hub plugin-card-' . esc_attr(self::PLUGIN_SLUG) . '">';
 
         if ($suggest) {
             $message = esc_html__(
                 'Install PublishPress Hub to manage licenses and update your Pro plugins. This license key keeps working in this plugin.',
-                $textDomain
+                'publishpress-wordpress-license-screen'
             );
         } else {
             $message = esc_html__(
                 'PublishPress Hub is required to activate a new license. It also installs and updates your Pro plugins.',
-                $textDomain
+                'publishpress-wordpress-license-screen'
             );
         }
 
         $html .= '<p class="description">' . $message . '</p>';
 
         if ($installedFile !== '') {
-            $html .= self::activationLink($textDomain, $installedFile);
+            $html .= self::activationLink($installedFile);
         } else {
             $canInstall = ! function_exists('current_user_can') || current_user_can('install_plugins');
 
@@ -170,7 +166,7 @@ class HubInstaller
                 self::enqueueInstallerScript();
                 $html .= '<button type="button" class="button button-primary install-now" data-slug="'
                     . esc_attr(self::PLUGIN_SLUG) . '" data-name="PublishPress Hub">'
-                    . esc_html__('Install the Hub', $textDomain)
+                    . esc_html__('Install the Hub', 'publishpress-wordpress-license-screen')
                     . '</button>';
             }
         }
@@ -180,7 +176,7 @@ class HubInstaller
         return $html;
     }
 
-    private static function activationLink($textDomain, $pluginFile)
+    private static function activationLink($pluginFile)
     {
         if (function_exists('current_user_can') && ! current_user_can('activate_plugins')) {
             return '';
@@ -196,7 +192,7 @@ class HubInstaller
         );
 
         return '<a class="button button-primary" href="' . esc_url($url) . '">'
-            . esc_html__('Activate the Hub', $textDomain)
+            . esc_html__('Activate the Hub', 'publishpress-wordpress-license-screen')
             . '</a>';
     }
 
@@ -217,6 +213,15 @@ class HubInstaller
     private static function installerScript()
     {
         $slug = self::PLUGIN_SLUG;
+        $installed = function_exists('esc_js')
+            ? esc_js(__('Installed!', 'publishpress-wordpress-license-screen'))
+            : 'Installed!';
+        $activate = function_exists('esc_js')
+            ? esc_js(__('Activate the Hub', 'publishpress-wordpress-license-screen'))
+            : 'Activate the Hub';
+        $failed = function_exists('esc_js')
+            ? esc_js(__('The Hub could not be installed.', 'publishpress-wordpress-license-screen'))
+            : 'The Hub could not be installed.';
 
         return <<<JS
 (function ($) {
@@ -232,14 +237,11 @@ class HubInstaller
         wp.updates.installPlugin({
             slug: \$button.data('slug') || '{$slug}',
             success: function (response) {
-                \$button.removeClass('updating-message').prop('disabled', true).text(
-                    wp.i18n.__('Installed!')
-                );
+                \$button.removeClass('updating-message').prop('disabled', true).text('{$installed}');
 
                 if (response && response.activateUrl) {
                     \$button.after(
-                        ' <a class="button button-primary" href="' + response.activateUrl + '">'
-                        + wp.i18n.__('Activate the Hub') + '</a>'
+                        ' <a class="button button-primary" href="' + response.activateUrl + '">{$activate}</a>'
                     );
                 }
             },
@@ -251,7 +253,7 @@ class HubInstaller
 
                 var message = response && response.errorMessage
                     ? response.errorMessage
-                    : wp.i18n.__('The Hub could not be installed.');
+                    : '{$failed}';
 
                 \$button.removeClass('updating-message').prop('disabled', false);
 

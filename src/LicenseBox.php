@@ -49,7 +49,6 @@ class LicenseBox
      *     @type string $display_value Masked key shown in the input.
      *     @type string $input_name
      *     @type string $input_id      Wrapper id. The input id is this value plus "_field".
-     *     @type string $text_domain
      *     @type string $status        "valid" styles the status as active.
      *     @type string $status_label  Shown only when the key field is shown.
      *     @type string $plugin_slug   Plugin slug sent with reset and activate.
@@ -62,7 +61,6 @@ class LicenseBox
         $displayValue = isset($args['display_value']) ? (string) $args['display_value'] : '';
         $inputName = isset($args['input_name']) ? (string) $args['input_name'] : 'license_key';
         $inputId = isset($args['input_id']) ? (string) $args['input_id'] : 'license_key';
-        $textDomain = isset($args['text_domain']) ? (string) $args['text_domain'] : 'publishpress-license-screen';
         $status = isset($args['status']) ? (string) $args['status'] : '';
         $statusLabel = isset($args['status_label']) ? (string) $args['status_label'] : '';
         $pluginSlug = isset($args['plugin_slug']) ? (string) $args['plugin_slug'] : '';
@@ -85,24 +83,24 @@ class LicenseBox
             if ($statusLabel !== '') {
                 $html .= '<div class="publishpress-license-screen__status publishpress-license-screen__status--'
                     . esc_attr($statusClass) . '">'
-                    . esc_html__('Status: ', $textDomain)
+                    . esc_html__('Status: ', 'publishpress-wordpress-license-screen')
                     . '<span>' . esc_html($statusLabel) . '</span></div>';
             }
 
             $html .= '<p class="description">' . esc_html__(
                 'Enter the license key to enable plugin updates. Entering a new key replaces the existing one.',
-                $textDomain
+                'publishpress-wordpress-license-screen'
             ) . '</p>';
 
-            $html .= self::actionControls($pluginSlug, $textDomain, $status);
+            $html .= self::actionControls($pluginSlug, $status);
         }
 
         if ($showHub) {
-            $html .= HubInstaller::renderButton($textDomain, $showKey);
+            $html .= HubInstaller::renderButton($showKey);
         } elseif (! $showKey) {
             $html .= '<p class="description">' . esc_html__(
                 'PublishPress Hub manages the license for this plugin.',
-                $textDomain
+                'publishpress-wordpress-license-screen'
             ) . '</p>';
         }
 
@@ -110,7 +108,7 @@ class LicenseBox
             $url = function_exists('admin_url')
                 ? admin_url('admin.php?page=' . HubInstaller::LICENSE_PAGE)
                 : '';
-            $html .= HubInstaller::licensePageLinkHtml($textDomain, $url);
+            $html .= HubInstaller::licensePageLinkHtml($url);
         }
 
         $html .= '</div>';
@@ -122,10 +120,9 @@ class LicenseBox
      * Reset clears a stored key. Activate saves a key that is not valid yet.
      *
      * @param string $pluginSlug
-     * @param string $textDomain
      * @param string $status
      */
-    private static function actionControls($pluginSlug, $textDomain, $status)
+    private static function actionControls($pluginSlug, $status)
     {
         if ($pluginSlug === '') {
             return '';
@@ -142,12 +139,12 @@ class LicenseBox
 
         if ($status !== 'valid') {
             $html .= '<button type="submit" class="button button-primary" name="publishpress_license_screen_action" value="activate">'
-                . esc_html__('Activate the license', $textDomain)
+                . esc_html__('Activate the license', 'publishpress-wordpress-license-screen')
                 . '</button>';
         }
 
         $html .= '<button type="submit" class="button" name="publishpress_license_screen_action" value="reset">'
-            . esc_html__('Reset license', $textDomain)
+            . esc_html__('Reset license', 'publishpress-wordpress-license-screen')
             . '</button>';
         $html .= '</div>';
 

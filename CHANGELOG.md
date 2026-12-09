@@ -3,6 +3,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 [Unreleased]
 
+- Added: `LicenseKey` masks a key, keeps the stored key when the posted value is empty or the mask, and calls the EDD library to validate or deactivate it. The plugin stores the result.
+- Changed: Screen strings use the text domain `publishpress-wordpress-license-screen`. The library loads its own translations.
+
 [1.0.5] - 8 Dec, 2026
 
 - Changed: The library loads through the version loader. The newest copy on the site is the one that runs.

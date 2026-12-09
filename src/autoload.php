@@ -22,4 +22,13 @@ if (! function_exists('publishpress_wordpress_license_screen_register_autoload')
 
 publishpress_wordpress_license_screen_register_autoload();
 
+if (! defined('PUBLISHPRESS_LICENSE_SCREEN_TEXT_DOMAIN_LOADED')) {
+    define('PUBLISHPRESS_LICENSE_SCREEN_TEXT_DOMAIN_LOADED', true);
+
+    if (function_exists('determine_locale') && function_exists('load_textdomain')) {
+        $publishpressLicenseScreenMo = dirname(__DIR__) . '/languages/publishpress-wordpress-license-screen-' . determine_locale() . '.mo';
+        load_textdomain('publishpress-wordpress-license-screen', $publishpressLicenseScreenMo);
+    }
+}
+
 require_once __DIR__ . '/bootstrap.php';

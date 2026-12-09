@@ -21,7 +21,6 @@ echo $box->render([
     'input_id' => 'plugin_license_key',
     'status' => $status === 'valid' ? 'valid' : 'invalid',
     'status_label' => $statusLabel,
-    'text_domain' => 'your-plugin-text-domain',
 ]);
 
 if (! $box->acceptsSubmittedKey($storedKey)) {
@@ -32,5 +31,7 @@ if (! $box->acceptsSubmittedKey($storedKey)) {
 Place the box on the plugin Settings screen, on a tab named License.
 
 The package loads through the version loader. Composer includes `src/include.php`. That file registers this copy. On `plugins_loaded`, the newest copy loads `src/autoload.php`.
+
+Screen strings use the text domain `publishpress-wordpress-license-screen`. `src/autoload.php` loads `languages/publishpress-wordpress-license-screen-{locale}.mo`. Generate the catalog with `composer translate:pot`.
 
 Future Pro is the first consumer. Other plugins still render `PublishPress\WordPressEDDLicense\Setting\Field\License_key` until they switch to this library.
