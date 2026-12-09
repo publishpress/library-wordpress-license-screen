@@ -3,6 +3,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 [Unreleased]
 
+[1.0.8] - 9 Dec, 2026
+
 - Changed: The license box is a card that fills the settings row. The key and the status sit on one row. The status uses a colored badge. The Hub prompt uses a purple panel.
 - Changed: The settings-row label beside the box is hidden. The key field keeps an accessible name.
 - Changed: A site with no license key sees "Install PublishPress Hub to activate a new license." That prompt uses the same Hub panel as a site that already has a key.
