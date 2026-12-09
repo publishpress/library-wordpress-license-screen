@@ -10,9 +10,44 @@
     padding-left: 0;
 }
 
+/* WPDK settings (PublishPress Shortlinks and similar). */
+.wpdk_settings-field:has(.publishpress-license-screen) .wpdk_settings-title {
+    display: none;
+}
+
+.wpdk_settings-field:has(.publishpress-license-screen) .wpdk_settings-fieldset {
+    float: none;
+    width: 100%;
+    max-width: none;
+}
+
+.wpdk_settings-field.publishpress-license-settings-field,
+.wpdk_settings-field:has(.publishpress-license-screen) {
+    display: block !important;
+    grid-template-columns: none !important;
+}
+
+.tinypress-settings-layout.tinypress-design-refresh .wpdk_settings-section .wpdk_settings-field.publishpress-license-settings-field,
+.tinypress-settings-layout.tinypress-design-refresh .wpdk_settings-section .wpdk_settings-field:has(.publishpress-license-screen) {
+    display: block !important;
+    grid-template-columns: none !important;
+    min-height: 0 !important;
+    align-items: stretch !important;
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+}
+
+.tinypress-settings-layout.tinypress-design-refresh .wpdk_settings-section .wpdk_settings-field.publishpress-license-settings-field .publishpress-license-screen,
+.tinypress-settings-layout.tinypress-design-refresh .wpdk_settings-section .wpdk_settings-field:has(.publishpress-license-screen) .publishpress-license-screen {
+    width: 100% !important;
+    max-width: none !important;
+}
+
 .publishpress-license-screen {
     box-sizing: border-box;
     width: 100%;
+    max-width: none;
     margin-top: 4px;
     padding: 16px 18px 18px;
     background: #fff;
