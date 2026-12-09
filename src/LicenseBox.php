@@ -49,8 +49,7 @@ class LicenseBox
      *     @type string $display_value Masked key shown in the input.
      *     @type string $input_name
      *     @type string $input_id      Wrapper id. The input id is this value plus "_field".
-     *     @type string $status        "valid" styles the status as active.
-     *     @type string $status_label  Shown only when the key field is shown.
+     *     @type string $status        License status code from the EDD library. "valid" is active.
      *     @type string $plugin_slug   Plugin slug sent with reset and activate.
      *     @type bool   $hub_active    Null detects PUBLISHPRESS_HUB_VERSION.
      * }
@@ -62,7 +61,6 @@ class LicenseBox
         $inputName = isset($args['input_name']) ? (string) $args['input_name'] : 'license_key';
         $inputId = isset($args['input_id']) ? (string) $args['input_id'] : 'license_key';
         $status = isset($args['status']) ? (string) $args['status'] : '';
-        $statusLabel = isset($args['status_label']) ? (string) $args['status_label'] : '';
         $pluginSlug = isset($args['plugin_slug']) ? (string) $args['plugin_slug'] : '';
         $hubActive = array_key_exists('hub_active', $args)
             ? (bool) $args['hub_active']
@@ -80,12 +78,10 @@ class LicenseBox
             $html .= '<input type="text" class="regular-text" name="' . esc_attr($inputName) . '" id="'
                 . esc_attr($inputId . '_field') . '" value="' . esc_attr($displayValue) . '" />';
 
-            if ($statusLabel !== '') {
-                $html .= '<div class="publishpress-license-screen__status publishpress-license-screen__status--'
-                    . esc_attr($statusClass) . '">'
-                    . esc_html__('Status: ', 'publishpress-wordpress-license-screen')
-                    . '<span>' . esc_html($statusLabel) . '</span></div>';
-            }
+            $html .= '<div class="publishpress-license-screen__status publishpress-license-screen__status--'
+                . esc_attr($statusClass) . '">'
+                . esc_html__('Status: ', 'publishpress-wordpress-license-screen')
+                . '<span>' . esc_html($this->statusLabel($status)) . '</span></div>';
 
             $html .= '<p class="description">' . esc_html__(
                 'Enter the license key to enable plugin updates. Entering a new key replaces the existing one.',
@@ -114,6 +110,43 @@ class LicenseBox
         $html .= '</div>';
 
         return $html;
+    }
+
+    /**
+     * Label for a license status code. An unknown value is shown as stored.
+     *
+     * @param string $status
+     * @return string
+     */
+    public function statusLabel($status)
+    {
+        switch ((string) $status) {
+            case 'valid':
+                return esc_html__('Activated', 'publishpress-wordpress-license-screen');
+            case 'expired':
+                return esc_html__('Your license key is expired', 'publishpress-wordpress-license-screen');
+            case 'revoked':
+                return esc_html__('Your license key has been disabled', 'publishpress-wordpress-license-screen');
+            case 'site_inactive':
+                return esc_html__('Your license is not active for this URL', 'publishpress-wordpress-license-screen');
+            case 'item_name_mismatch':
+                return esc_html__(
+                    'This appears to be an invalid license key for this product',
+                    'publishpress-wordpress-license-screen'
+                );
+            case 'no_activations_left':
+                return esc_html__(
+                    'Your license key has reached its activation limit',
+                    'publishpress-wordpress-license-screen'
+                );
+            case '':
+            case 'invalid':
+            case 'missing':
+            case 'failed':
+                return esc_html__('Invalid license', 'publishpress-wordpress-license-screen');
+            default:
+                return (string) $status;
+        }
     }
 
     /**

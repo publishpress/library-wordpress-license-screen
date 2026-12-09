@@ -19,8 +19,7 @@ echo $box->render([
     'display_value' => $maskedKey,
     'input_name' => 'license_key',
     'input_id' => 'plugin_license_key',
-    'status' => $status === 'valid' ? 'valid' : 'invalid',
-    'status_label' => $statusLabel,
+    'status' => $status,
 ]);
 
 if (! $box->acceptsSubmittedKey($storedKey)) {

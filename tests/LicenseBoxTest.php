@@ -114,7 +114,6 @@ $withKey = $box->render([
     'input_name' => 'license_key',
     'input_id' => 'future_pro_license_key',
     'status' => 'valid',
-    'status_label' => 'Activated',
     'plugin_slug' => 'publishpress-future-pro',
     'hub_active' => false,
 ]);
@@ -137,11 +136,11 @@ check(strpos($withKey, 'name="publishpress_license_screen_action" value="activat
 $inactive = $box->render([
     'stored_key' => 'secret-key',
     'display_value' => '******key',
-    'status' => 'invalid',
-    'status_label' => 'Inactive',
+    'status' => 'expired',
     'plugin_slug' => 'publishpress-future-pro',
     'hub_active' => false,
 ]);
+check(strpos($inactive, 'Your license key is expired') !== false, 'an expired license shows the library status');
 check(strpos($inactive, 'name="publishpress_license_screen_action" value="activate"') !== false, 'an inactive license can be activated');
 check(strpos($inactive, '>Activate the license<') !== false, 'the license button says Activate the license');
 check(strpos($inactive, 'name="publishpress_license_screen_action" value="reset"') !== false, 'an inactive license can still be reset');
