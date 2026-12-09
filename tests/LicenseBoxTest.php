@@ -67,6 +67,8 @@ require dirname(__DIR__) . '/src/LicenseBoxPolicy.php';
 require dirname(__DIR__) . '/src/HubRelease.php';
 require dirname(__DIR__) . '/src/HubInstaller.php';
 require dirname(__DIR__) . '/src/LicenseBox.php';
+require dirname(__DIR__) . '/src/LicenseKey.php';
+require dirname(__DIR__) . '/src/LicenseStore.php';
 require dirname(__DIR__) . '/src/LicenseActions.php';
 
 if (! function_exists('do_action')) {
@@ -79,7 +81,9 @@ if (! function_exists('do_action')) {
 use PublishPress\WordPressLicenseScreen\HubInstaller;
 use PublishPress\WordPressLicenseScreen\HubRelease;
 use PublishPress\WordPressLicenseScreen\LicenseActions;
+use PublishPress\WordPressLicenseScreen\LicenseKey;
 use PublishPress\WordPressLicenseScreen\LicenseBox;
+use PublishPress\WordPressLicenseScreen\LicenseStore;
 use PublishPress\WordPressLicenseScreen\LicenseBoxPolicy;
 
 $failed = 0;
@@ -189,6 +193,63 @@ check($GLOBALS['license_screen_actions'][0] === [LicenseActions::RESET, ['publis
 check($GLOBALS['license_screen_actions'][1] === [LicenseActions::ACTIVATE, ['publishpress-pro']], 'activate fires the activate action with the slug');
 check(count($GLOBALS['license_screen_actions']) === 2, 'an empty slug fires no action');
 
+$GLOBALS['license_screen_options'] = (object) [
+    'license_key' => 'abcd1234',
+    'license_status' => 'valid',
+    'display_branding' => 'on',
+];
+$GLOBALS['license_screen_updated_options'] = null;
+
+if (! function_exists('get_option')) {
+    function get_option($name, $default = false)
+    {
+        if ($name === 'multiple_authors_multiple_authors_options') {
+            return $GLOBALS['license_screen_options'];
+        }
+
+        return $default;
+    }
+}
+
+if (! function_exists('update_option')) {
+    function update_option($name, $value)
+    {
+        if ($name === 'multiple_authors_multiple_authors_options') {
+            $GLOBALS['license_screen_updated_options'] = $value;
+        }
+
+        return true;
+    }
+}
+
+$licenseManager = new class {
+    public $deactivated = false;
+
+    public function deactivate_license_key($key, $itemId)
+    {
+        $this->deactivated = $key === 'abcd1234' && $itemId === '7203';
+
+        return 'valid';
+    }
+};
+
+LicenseStore::register([
+    'plugin_slug' => 'publishpress-authors-pro',
+    'option_name' => 'multiple_authors_multiple_authors_options',
+    'key_field' => 'license_key',
+    'status_field' => 'license_status',
+    'license_manager' => $licenseManager,
+    'item_id' => '7203',
+]);
+LicenseActions::dispatch([
+    'publishpress_license_screen_action' => 'reset',
+    'publishpress_license_screen_plugin' => 'publishpress-authors-pro',
+]);
+check($licenseManager->deactivated === true, 'reset deactivates the stored key');
+check($GLOBALS['license_screen_updated_options']->license_key === '', 'reset clears the key field');
+check($GLOBALS['license_screen_updated_options']->license_status === '', 'reset clears the status field');
+check($GLOBALS['license_screen_updated_options']->display_branding === 'on', 'reset keeps the other option fields');
+
 $hubActive = $box->render([
     'stored_key' => 'secret-key',
     'display_value' => '******key',
@@ -208,6 +269,14 @@ $escaped = $box->render([
     'hub_active' => false,
 ]);
 check(strpos($escaped, '<script>') === false, 'display value is escaped');
+
+$licenseKey = new LicenseKey();
+$storedLicense = 'abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789';
+$postedMask = $licenseKey->maskedLicenseKey($storedLicense);
+check($licenseKey->isMaskedSubmission($storedLicense, $postedMask) === true, 'the full mask is the stored key');
+check($licenseKey->shouldReplaceStoredKey($storedLicense, $postedMask) === false, 'a posted mask does not replace the stored key');
+check($licenseKey->isMaskedSubmission($storedLicense, substr($storedLicense, -4)) === true, 'the visible suffix of a mask is the stored key');
+check($licenseKey->shouldReplaceStoredKey($storedLicense, 'ffff1111ffff2222ffff3333ffff4444ffff5555ffff6666ffff7777ffff8888') === true, 'a different full key replaces the stored key');
 
 check(HubRelease::DOWNLOAD_URL === 'https://pkg.publishpress.com/v1/packages/download/publishpress-hub/latest', 'the Hub package URL is the production latest download');
 check(strpos(HubRelease::DOWNLOAD_URL, 'github.com') === false, 'the download does not use GitHub');

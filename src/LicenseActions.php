@@ -67,6 +67,7 @@ class LicenseActions
         }
 
         if ($action === 'reset') {
+            LicenseStore::reset($slug);
             do_action(self::RESET, $slug);
         }
 

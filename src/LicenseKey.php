@@ -35,13 +35,46 @@ class LicenseKey
      */
     public function shouldReplaceStoredKey($storedKey, $submitted)
     {
-        $submitted = (string) $submitted;
+        $submitted = trim((string) $submitted);
 
-        if ($submitted === '') {
+        if ($submitted === '' || $this->isMaskedSubmission($storedKey, $submitted)) {
             return false;
         }
 
-        return $submitted !== $this->maskedLicenseKey($storedKey);
+        return true;
+    }
+
+    /**
+     * The posted field shows a mask. Stars, or only the visible suffix, are not a new key.
+     *
+     * @param string $storedKey
+     * @param string $submitted
+     * @return bool
+     */
+    public function isMaskedSubmission($storedKey, $submitted)
+    {
+        $storedKey = (string) $storedKey;
+        $submitted = trim((string) $submitted);
+
+        if ($storedKey === '' || $submitted === '') {
+            return false;
+        }
+
+        if ($submitted === $this->maskedLicenseKey($storedKey)) {
+            return true;
+        }
+
+        $visible = str_replace('*', '', $submitted);
+
+        if ($visible === '' || strlen($visible) >= strlen($storedKey)) {
+            return false;
+        }
+
+        if (strpos($submitted, '*') === false && strlen($visible) > 4) {
+            return false;
+        }
+
+        return substr($storedKey, -strlen($visible)) === $visible;
     }
 
     /**
