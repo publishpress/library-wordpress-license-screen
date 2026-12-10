@@ -133,7 +133,7 @@ class LicenseBox
             . 'wpdk.style.background="transparent";var title=wpdk.querySelector(".wpdk_settings-title");'
             . 'var fieldset=wpdk.querySelector(".wpdk_settings-fieldset");'
             . 'if(title){title.hidden=true;}if(fieldset){fieldset.style.cssFloat="none";fieldset.style.width="100%";'
-            . 'fieldset.style.maxWidth="none";}box.style.width="100%";box.style.maxWidth="none";}}'
+            . 'fieldset.style.maxWidth="none";}box.style.width="100%";box.style.maxWidth="none";}'
             . 'var td=box.closest&&box.closest("td");var tr=td&&td.parentElement;'
             . 'if(!tr||tr.getAttribute("data-pp-license-row")==="1"){return;}'
             . 'tr.setAttribute("data-pp-license-row","1");var span=tr.cells.length;var i;'
