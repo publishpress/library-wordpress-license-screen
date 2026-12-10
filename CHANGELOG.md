@@ -3,6 +3,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 [Unreleased]
 
+- Fixed: A syntax error in the license box script. #1
+
 [1.0.9] - 9 Dec, 2026
 
 - Changed: WPDK settings pages hide the field title beside the license card. The section title stays visible. The card uses the full content width.
