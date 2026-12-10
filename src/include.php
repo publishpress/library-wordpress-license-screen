@@ -16,7 +16,7 @@ if (! function_exists('add_action')) {
     return;
 }
 
-if (! function_exists(__NAMESPACE__ . '\register1Dot0Dot9')) {
+if (! function_exists(__NAMESPACE__ . '\register1Dot0Dot10')) {
     if (! defined('PUBLISHPRESS_WORDPRESS_LICENSE_SCREEN_INCLUDED')) {
         define('PUBLISHPRESS_WORDPRESS_LICENSE_SCREEN_INCLUDED', __DIR__);
     }
@@ -33,24 +33,24 @@ if (! function_exists(__NAMESPACE__ . '\register1Dot0Dot9')) {
         add_action('plugins_loaded', [VersionLoader::class, 'initializeLatestVersion'], -150, 0);
     }
 
-    add_action('plugins_loaded', __NAMESPACE__ . '\register1Dot0Dot9', -190, 0);
+    add_action('plugins_loaded', __NAMESPACE__ . '\register1Dot0Dot10', -190, 0);
 
-    function register1Dot0Dot9()
+    function register1Dot0Dot10()
     {
         if (! class_exists('PublishPress\\WordPressLicenseScreen\\LicenseBox', false)) {
             $loader = VersionLoader::getInstance();
-            $loader->register('1.0.9', __NAMESPACE__ . '\initialize1Dot0Dot9');
+            $loader->register('1.0.10', __NAMESPACE__ . '\initialize1Dot0Dot10');
         }
     }
 
-    function initialize1Dot0Dot9()
+    function initialize1Dot0Dot10()
     {
         require_once __DIR__ . '/autoload.php';
 
         if (! defined('PUBLISHPRESS_WORDPRESS_LICENSE_SCREEN_VERSION')) {
-            define('PUBLISHPRESS_WORDPRESS_LICENSE_SCREEN_VERSION', '1.0.9');
+            define('PUBLISHPRESS_WORDPRESS_LICENSE_SCREEN_VERSION', '1.0.10');
         }
 
-        do_action('publishpress_wordpress_license_screen_1Dot0Dot9_initialized');
+        do_action('publishpress_wordpress_license_screen_1Dot0Dot10_initialized');
     }
 }
